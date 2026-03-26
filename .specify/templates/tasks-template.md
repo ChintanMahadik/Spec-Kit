@@ -44,32 +44,44 @@ description: "Task list template for feature implementation"
   ============================================================================
 -->
 
-## Phase 1: Setup (Shared Infrastructure)
+## Phase 1: Setup & Constitution Alignment (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: Project initialization, microservice structure, and Chinz Constitution v1.0.0 alignment
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+Chinz-specific setup tasks:
+
+- [ ] T001 Create Spring Boot service scaffold with Spring Web, Spring Data MongoDB, Spring Kafka, Spring Actuator dependencies
+- [ ] T002 [P] Initialize build.gradle with Java 22, Spring Boot 4.1, Spring Cloud, and mandatory test dependencies (JUnit 5, Mockito)
+- [ ] T003 [P] Configure MongoDB connection and connection pooling for service instance
+- [ ] T004 [P] Setup Kafka producer/consumer with Spring Kafka client
+- [ ] T005 [P] Setup structured logging (SLF4J + JSON layout, trace ID propagation via MDC)
+- [ ] T006 [P] Implement `/health` actuator endpoint (Spring Boot Actuator)
+- [ ] T007 [P] Configure Prometheus metrics export (Micrometer)
+- [ ] T008 Create OpenAPI/Swagger configuration for REST endpoints
+- [ ] T009 Setup CI/CD pipeline to run tests, build, and publish Docker image
+
+**Constitution Gate**: Verify database boundaries (no cross-service DB access), logging structure, Kafka topic naming, API versioning scheme
 
 ---
 
-## Phase 2: Foundational (Blocking Prerequisites)
+## Phase 2: Security & Observability (Blocking Prerequisites)
 
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
+**Purpose**: Security controls and observability infrastructure MUST be complete before ANY user story can be implemented
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**⚠️ CRITICAL**: No feature work can begin until this phase is complete
 
-Examples of foundational tasks (adjust based on your project):
+Chinz-specific foundational tasks:
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T010 Implement authentication (Spring Security with JWT/OAuth2) - all protected endpoints require valid token
+- [ ] T011 [P] Implement authorization framework (RBAC - users can only access own data)
+- [ ] T012 [P] Setup secrets management (environment variables or external vault for DB credentials, API keys)
+- [ ] T013 [P] Configure input validation (Jakarta Bean Validation annotations on all DTOs)
+- [ ] T014 [P] Implement error response handler returning standard format: `{ "error": "message", "code": "CODE", "timestamp": "ISO-8601" }`
+- [ ] T015 Setup distributed tracing (X-Trace-ID header propagation across services)
+- [ ] T016 [P] Create base entity classes with common fields (createdAt, updatedAt, version for optimistic locking)
+- [ ] T017 [P] Setup base controller class with common error handling
 
-**Checkpoint**: Foundation ready - user story implementation can now begin in parallel
+**Checkpoint**: Foundation ready - feature implementation can now begin. Verify no secrets in code, all endpoints authenticated/authorized, logging structured.
 
 ---
 
@@ -79,23 +91,37 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 1 (REQUIRED per Constitution) ⚠️
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US1] Unit tests for [Entity] model in src/test/java/service/[ServiceTests].java (>80% coverage)
+- [ ] T019 [P] [US1] Unit tests for [Service] business logic in src/test/java/service/[ServiceTests].java (mocked repository)
+- [ ] T020 [US1] Integration test for MongoDB [Entity] persistence in src/test/java/integration/[EntityIT].java
+- [ ] T021 [US1] Contract test for [endpoint] in src/test/java/contract/[ContractTest].java (OpenAPI verification)
+- [ ] T022 [US1] Integration test for Kafka event publishing in src/test/java/integration/[KafkaIT].java
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T023 [P] [US1] Create [Entity] MongoDB model in src/main/java/model/[Entity].java
+- [ ] T024 [P] [US1] Create [Entity]Repository Spring Data MongoDB repository interface
+- [ ] T025 [US1] Implement [Service] business logic in src/main/java/service/[Service].java (depends on T023, T024)
+- [ ] T026 [P] [US1] Implement REST controller with `/api/v1/[endpoint]` in src/main/java/controller/[Controller].java
+- [ ] T027 [US1] Add input validation using Jakarta Bean Validation annotations
+- [ ] T028 [US1] Implement event publishing to Kafka topic `[service].[entity].[verb]` (Principle II)
+- [ ] T029 [US1] Add logging with structured JSON and trace ID propagation
+- [ ] T030 [US1] Update OpenAPI/Swagger documentation with new endpoints and event schema
 
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+### Documentation & Quality Gates for User Story 1
+
+- [ ] T031 [US1] Create Architecture Decision Record (ADR) for [design decision] in specs/[feature]/adr/
+- [ ] T032 [US1] Document data model and MongoDB schema in specs/[feature]/data-model.md
+- [ ] T033 [US1] Document Kafka event contracts (Avro/JSON Schema) for `[service].[entity].[verb]`
+- [ ] T034 [US1] Verify code passes lint, security scans, and >80% test coverage
+- [ ] T035 [US1] Verify no API contract breakage (backward compatible or deprecation planned)
+- [ ] T036 [US1] Verify no hardcoded secrets, no PII in logs, inputs validated per Constitution (Principle VIII - Security)
+
+**Checkpoint**: At this point, User Story 1 should be fully functional, tested (unit/integration/contract), documented, and deployed to staging. Verify Constitution compliance before production deployment.
 
 ---
 

@@ -126,3 +126,44 @@
 - [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
 - [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
 - [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+
+## Security & Architecture Requirements (Chinz Constitution Alignment)
+
+<!--
+  ACTION REQUIRED: Address these architecture and security requirements per Chinz Constitution v1.0.0
+-->
+
+### Microservice Boundaries
+
+- **Services Involved**: [List services this feature touches, e.g., "User Management Service", "Notification Service"]
+- **Shared Data?**: [Confirm no shared MongoDB databases between services]
+- **Database Design**: [Each service has isolated MongoDB instance with independent schema]
+
+### Event-Driven Communication
+
+- **Events Published**: [List domain events, e.g., "user.created", "user.updated", "user.deleted"]
+- **Event Schema**: [Avro/JSON Schema provided for each event type]
+- **Kafka Topics**: [Topic names follow `[service].[entity].[verb]` pattern]
+- **Subscribers**: [List services/systems that consume these events]
+
+### REST API Contract
+
+- **Endpoints**: [Paths include `/api/v[N]/` versioning]
+- **Error Handling**: [All endpoints return errors in format: `{ "error": "message", "code": "CODE", "timestamp": "ISO-8601" }`]
+- **OpenAPI/Swagger**: [Specification provided for all endpoints]
+
+### Security Checklist
+
+- [ ] All inputs validated before processing (reject with 400 if invalid)
+- [ ] No sensitive data in logs (passwords, PII, API keys)
+- [ ] Authentication required for protected endpoints (JWT/OAuth2)
+- [ ] Authorization checked on all resources (users can only access their data)
+- [ ] Database credentials in secure vault, not hardcoded
+- [ ] All inter-service communication uses TLS 1.2+
+
+### Testing Requirements
+
+- [ ] Unit tests >80% coverage with mocked dependencies
+- [ ] Integration tests for MongoDB operations and Kafka publish/subscribe
+- [ ] Contract tests verifying REST API and event schemas
+- [ ] Contract changes backward-compatible or deprecation period planned

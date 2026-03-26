@@ -31,7 +31,16 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Per Chinz Constitution v1.0.0, verify:
+
+- **Microservice Independence**: If this feature spans multiple services, are database boundaries clearly defined? No shared MongoDB instances or direct cross-service queries.
+- **Event-Driven Architecture**: If feature modifies state, will Kafka events be published? Topic naming follows `[service].[entity].[verb]`.
+- **REST API Standards**: API endpoints versioned at `/api/v[N]/`, use HTTP verbs correctly, include error response contract.
+- **Data Consistency**: Eventual consistency model accepted? Saga pattern required for multi-service transactions? No synchronous service-to-service calls for state changes.
+- **Logging & Monitoring**: Structured JSON logging with trace ID propagation? `/health` endpoint planned? Prometheus metrics scoped?
+- **Testing Discipline**: >80% unit test coverage target, integration tests for Kafka/DB, contract tests for service boundaries?
+- **Documentation**: OpenAPI spec, ADRs, data model documented, event schemas defined?
+- **Security**: Authentication/authorization scoped, no hardcoded secrets, inputs validated, TLS assumed for inter-service calls?
 
 ## Project Structure
 
